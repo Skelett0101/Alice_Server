@@ -47,18 +47,61 @@ Cortana_Server/
 | `OPENCLAW_GATEWAY_URL` | URL del endpoint de chat de OpenClaw |
 | `OPENCLAW_GATEWAY_TOKEN` | Token del gateway de OpenClaw |
 
-## Puesta en marcha
+## Inicializacion del proyecto (paso a paso)
+
+### 1. Clonar e instalar dependencias
 
 ```bash
-cd Cortana_Server
+git clone git@github.com:Skelett0101/Alice_Server.git
+cd Alice_Server
 python3 -m venv venv
 source venv/bin/activate
 pip install -r requirements.txt
-cp .env.example .env   # editar y rellenar valores reales
-python -m bridge.ws_server
+```
+
+### 2. Configurar las variables de entorno
+
+```bash
+cp .env.example .env
+# Editar .env y rellenar los valores reales:
+#   TOKEN_CLIENTE, OPENCLAW_GATEWAY_URL, OPENCLAW_GATEWAY_TOKEN
+```
+
+> `.env` esta en `.gitignore`: nunca se sube al repo.
+
+### 3. Ejecutar el servidor
+
+```bash
+python3 -m bridge.ws_server
 ```
 
 El servidor queda escuchando en `ws://0.0.0.0:8765`.
+
+## Archivo que se ejecuta
+
+El punto de entrada del proyecto es **`bridge/ws_server.py`**, invocado como
+modulo desde la raiz del proyecto:
+
+```bash
+python3 -m bridge.ws_server
+```
+
+- Levanta el servidor WebSocket en `ws://HOST:PORT` (default `0.0.0.0:8765`),
+  valida el `token` de cada `Paquete` contra `TOKEN_CLIENTE` y despacha los
+  mensajes `ping`, `mensaje_usuario` y `confirmacion`.
+- Debe ejecutarse como **modulo** (`-m`) desde la raiz, no como
+  `python3 bridge/ws_server.py`, porque los imports son `from bridge.xxx`.
+- `bridge/openclaw_adapter.py` **no se ejecuta solo**: lo usa `ws_server.py`
+  para reenviar cada `mensaje_usuario` al gateway de OpenClaw.
+
+### Nota: ejecucion sin venv
+
+Si instalas las dependencias en tu usuario:
+
+```bash
+python3 -m pip install --user --break-system-packages aiohttp websockets pydantic python-dotenv
+python3 -m bridge.ws_server
+```
 
 ## Protocolo
 
