@@ -1,0 +1,25 @@
+# --- Entornos virtuales ---
+venv/
+.venv/
+env/
+
+# --- Python ---
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+
+# --- Secretos / configuracion local ---
+.env
+!.env.example
+
+# --- Logs ---
+logs/*
+!logs/README.md
+
+# --- Editor / SO ---
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

@@ -1,0 +1,25 @@
+import os
+import aiohttp
+
+OPENCLAW_URL = os.getenv("OPENCLAW_GATEWAY_URL", "http://127.0.0.1:18789/v1/chat/completions")
+OPENCLAW_TOKEN = os.getenv("OPENCLAW_GATEWAY_TOKEN", "").strip()
+
+async def consultar_openclaw(texto_usuario: str) -> dict:
+    headers = {"Content-Type": "application/json"}
+    if OPENCLAW_TOKEN:
+        headers["Authorization"] = f"Bearer {OPENCLAW_TOKEN}"
+
+    payload = {
+        "model": "openclaw",
+        "messages": [{"role": "user", "content": texto_usuario}]
+    }
+    try:
+        async with aiohttp.ClientSession() as session:
+            async with session.post(OPENCLAW_URL, json=payload, headers=headers, timeout=45) as resp:
+                if resp.status == 200:
+                    data = await resp.json()
+                    respuesta = data["choices"][0]["message"]["content"]
+                    return {"texto": respuesta, "emocion": "neutral"}
+                return {"texto": f"Error del gateway OpenClaw: HTTP {resp.status}", "emocion": "alerta"}
+    except Exception as e:
+        return {"texto": f"Fallo conectando con OpenClaw: {str(e)}", "emocion": "error"}
